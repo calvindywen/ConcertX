@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="brand_primary">#6D28D9</color>
+    <color name="brand_on_primary">#FFFFFF</color>
+    <color name="brand_primary_container">#EDE9FE</color>
+    <color name="brand_on_primary_container">#2E1065</color>
+    <color name="brand_secondary">#DB2777</color>
+    <color name="brand_on_secondary">#FFFFFF</color>
+    <color name="map_pin">#DB2777</color>
+    <color name="map_label">#2E1065</color>
+    <color name="map_label_halo">#FFFFFF</color>
+    <color name="map_route">#6D28D9</color>
+    <color name="map_route_walk">#0EA5E9</color>
+</resources>

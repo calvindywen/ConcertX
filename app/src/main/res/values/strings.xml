@@ -1,0 +1,143 @@
+<resources>
+    <string name="app_name">ConcertX</string>
+    <string name="concert_api_url" translatable="false">https://gist.githubusercontent.com/axelkrnwn/31139c9cfee4aca4acee3a36907a8c7e/raw/f4be1d6783d4331363e92b1bc450bf77259ea07c/concertx.json</string>
+
+    <string name="login_title">Welcome back</string>
+    <string name="login_subtitle">Sign in to book your next concert</string>
+    <string name="login_register_prompt">Don\'t have an account? Register</string>
+    <string name="register_title">Create account</string>
+    <string name="register_subtitle">Join ConcertX and never miss a show</string>
+    <string name="register_login_prompt">Already have an account? Login</string>
+    <string name="hint_username">Username</string>
+    <string name="hint_password">Password</string>
+    <string name="hint_email">Email</string>
+    <string name="hint_phone">Phone number</string>
+    <string name="action_login">Login</string>
+    <string name="action_register">Register</string>
+    <string name="action_quick_login">Quick Login (no OTP)</string>
+
+    <string name="demo_username" translatable="false">concertx</string>
+    <string name="demo_password" translatable="false">concert123</string>
+    <string name="demo_email" translatable="false">demo@concertx.app</string>
+    <string name="demo_phone" translatable="false">15555215554</string>
+
+    <string name="error_username_required">Please enter your username</string>
+    <string name="error_password_required">Please enter your password</string>
+    <string name="error_invalid_credentials">Incorrect username or password</string>
+    <string name="error_sms_permission_denied">SMS permission is required to send your verification code</string>
+    <string name="otp_sent">Verification code sent by SMS</string>
+    <string name="error_fields_required">Please fill in all fields</string>
+    <string name="error_username_taken">That username is already taken</string>
+    <string name="error_password_short">Password must be at least 5 characters</string>
+    <string name="error_email_invalid">Please enter a valid email address</string>
+    <string name="error_phone_invalid">Enter an Indonesian mobile number that starts with 08 or +628, for example 081234567890</string>
+    <string name="phone_example" translatable="false">081234567890</string>
+    <string name="phone_helper_default">Start with 0 or +62, both work</string>
+    <string name="phone_helper_local">Local format detected. Saved as %1$s</string>
+    <string name="phone_helper_international">International format detected. Saved as %1$s</string>
+    <string name="phone_helper_unrecognized">Start with 08 or +628 followed by 8 to 11 more digits</string>
+    <string name="error_register_failed">Registration failed. Please try again.</string>
+    <string name="register_success">Account created. Please log in.</string>
+
+    <string name="otp_title">Verify your login</string>
+    <string name="otp_subtitle">Enter the 6-digit code we sent to your phone by SMS. The code is valid for 3 minutes.</string>
+    <string name="hint_otp">Verification code</string>
+    <string name="action_submit">Submit</string>
+    <string name="otp_resend">Resend Code</string>
+    <string name="otp_resend_countdown">Resend Code in %1$ds</string>
+    <string name="otp_resend_limit">Resend limit reached</string>
+    <string name="otp_resent_last">A new code has been sent. You have used all 3 resends for this login.</string>
+    <string name="error_otp_resend_limit">You can only resend the code 3 times per login</string>
+    <string name="error_otp_required">Please enter the verification code</string>
+    <string name="error_otp_invalid">The code is incorrect</string>
+    <string name="error_otp_expired">The code has expired. Please request a new one.</string>
+    <string name="otp_show_code">No SMS? Show the code</string>
+    <string name="otp_show_code_title">Your verification code</string>
+    <string name="otp_sms_failed_title">The SMS could not be sent</string>
+    <string name="otp_show_code_message">Your mobile network did not deliver the SMS, or it has not arrived yet. Your code is %1$s</string>
+    <string name="otp_use_code">Use this code</string>
+    <string name="action_close">Close</string>
+    <string name="otp_sms_message">Your ConcertX verification code is %1$s. It is valid for 3 minutes.</string>
+
+    <string name="nav_home">Home</string>
+    <string name="nav_transaction">Transaction</string>
+    <string name="nav_profile">Profile</string>
+
+    <string name="home_title">Upcoming Concerts</string>
+    <string name="home_empty">No concerts to show yet</string>
+    <string name="action_search_description">Search concerts</string>
+    <string name="error_network">Could not load concerts. Showing saved data.</string>
+    <string name="easter_egg_title">You found the dummy data</string>
+    <string name="easter_egg_message">Plot twist: most of these concerts are fake. The developer could not find enough real data, so instead of doing research like a responsible adult, they typed up a pile of imaginary bands at 3 AM and called it a feature. A senior engineer saw this code and quietly updated their resume. Please do not buy tickets to Null Island.</string>
+    <string name="easter_egg_dismiss">I will pretend I did not see this</string>
+
+    <string name="transaction_title">My Transactions</string>
+    <string name="transaction_empty">You have no transactions yet</string>
+    <string name="transaction_quantity">Quantity: %1$d</string>
+    <string name="hint_new_quantity">New quantity</string>
+    <string name="action_update">Update</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="error_quantity_required">Please enter a quantity</string>
+    <string name="error_quantity_not_number">Quantity must be a number</string>
+    <string name="error_quantity_not_positive">Quantity must be more than 0</string>
+    <string name="transaction_updated">Quantity updated</string>
+    <string name="transaction_update_failed">Could not update the transaction</string>
+    <string name="delete_dialog_title">Delete transaction</string>
+    <string name="delete_dialog_message">Delete your tickets for %1$s?</string>
+    <string name="transaction_deleted">Transaction deleted</string>
+
+    <string name="profile_title">My Profile</string>
+    <string name="action_logout">Logout</string>
+    <string name="logout_dialog_title">Logout</string>
+    <string name="logout_dialog_message">Are you sure you want to log out?</string>
+
+    <string name="detail_title">Concert Detail</string>
+    <string name="action_back_description">Back</string>
+    <string name="poster_description">Concert poster</string>
+    <string name="price_rupiah">Rp %1$s</string>
+    <string name="detail_stock">Available stock: %1$d</string>
+    <string name="label_description">About this concert</string>
+    <string name="label_location">Location</string>
+    <string name="map_attribution">Map data © OpenStreetMap contributors. Tiles © OpenFreeMap, © OpenMapTiles.</string>
+    <string name="action_center_venue">Venue</string>
+    <string name="action_center_me">My location</string>
+    <string name="location_searching">Finding your precise location</string>
+    <string name="location_distance">You are %1$s from %2$s in a straight line</string>
+    <string name="location_with_accuracy">%1$s. Your location is accurate to %2$s.</string>
+    <string name="distance_km">%1$.1f km</string>
+    <string name="distance_m">%1$d m</string>
+    <string name="duration_minutes">%1$d min</string>
+    <string name="duration_hours_minutes">%1$d h %2$d min</string>
+    <string name="trip_title">Trip to the venue</string>
+    <string name="mode_car">Car</string>
+    <string name="mode_motorbike">Motorbike</string>
+    <string name="mode_walk">Walk</string>
+    <string name="trip_label_distance">Distance</string>
+    <string name="trip_label_duration">Travel time</string>
+    <string name="trip_value_empty">-</string>
+    <string name="trip_loading">Finding the best route</string>
+    <string name="trip_error">Could not load the route. Check your internet connection.</string>
+    <string name="trip_no_route">No road route found to this venue</string>
+    <string name="trip_need_location">Allow location and turn on GPS to see the trip to the venue</string>
+    <string name="trip_motorbike_note">Motorbike time is estimated from the car route</string>
+    <string name="trip_credit">Routes by OSRM on FOSSGIS servers, using OpenStreetMap data</string>
+    <string name="route_url_car" translatable="false">https://routing.openstreetmap.de/routed-car/route/v1/driving/%1$.6f,%2$.6f;%3$.6f,%4$.6f?overview=full&amp;geometries=geojson</string>
+    <string name="route_url_foot" translatable="false">https://routing.openstreetmap.de/routed-foot/route/v1/foot/%1$.6f,%2$.6f;%3$.6f,%4$.6f?overview=full&amp;geometries=geojson</string>
+    <string name="route_user_agent" translatable="false">ConcertX/1.0 (Android)</string>
+    <string name="location_off">Location is unavailable. Turn on GPS to see your distance to the venue.</string>
+    <string name="location_permission_denied">Precise location permission is needed to show your distance to the venue</string>
+    <string name="hint_quantity">Quantity</string>
+    <string name="action_buy">Buy</string>
+    <plurals name="error_quantity_exceeds_stock">
+        <item quantity="one">Only %1$d ticket is available</item>
+        <item quantity="other">Only %1$d tickets are available</item>
+    </plurals>
+    <string name="purchase_success">Purchase successful</string>
+    <string name="purchase_failed">Purchase failed. Please try again.</string>
+    <string name="error_concert_not_found">Concert not found</string>
+
+    <string name="search_title">Search</string>
+    <string name="hint_search">Search by title, artist, or city</string>
+    <string name="search_empty">No concerts found</string>
+</resources>
