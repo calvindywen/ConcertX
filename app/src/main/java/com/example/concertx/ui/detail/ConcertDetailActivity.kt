@@ -10,8 +10,6 @@ import android.location.LocationManager
 import android.os.Bundle
 import android.os.Looper
 import android.os.SystemClock
-import android.text.Editable
-import android.text.TextWatcher
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
@@ -28,11 +26,11 @@ import com.example.concertx.data.TravelMode
 import com.example.concertx.databinding.ActivityConcertDetailBinding
 import com.example.concertx.network.RouteClient
 import com.example.concertx.network.VolleyClient
+import com.example.concertx.ui.booking.BookingActivity
 import com.example.concertx.util.Formatters
 import com.example.concertx.util.PosterLoader
 import com.example.concertx.util.applySystemBarsPadding
 import com.example.concertx.util.showToast
-import com.example.concertx.util.trimmedText
 import org.maplibre.android.MapLibre
 import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.camera.CameraUpdateFactory
@@ -129,6 +127,12 @@ class ConcertDetailActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         binding.mapView.onResume()
+        if (::concert.isInitialized) {
+            databaseHelper.getConcert(concert.id)?.let { latest ->
+                concert = latest
+                showStock(latest.stock)
+            }
+        }
     }
 
     override fun onPause() {
@@ -173,44 +177,13 @@ class ConcertDetailActivity : AppCompatActivity() {
 
     private fun showStock(stock: Int) {
         binding.textStock.text = getString(R.string.detail_stock, stock)
+        binding.buttonBuy.isEnabled = stock > 0
+        binding.buttonBuy.setText(if (stock > 0) R.string.action_get_tickets else R.string.booking_sold_out_short)
     }
 
     private fun setUpPurchase() {
-        binding.buttonBuy.isEnabled = binding.editQuantity.trimmedText().isNotEmpty()
-        binding.editQuantity.addTextChangedListener(object : TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
-
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
-
-            override fun afterTextChanged(s: Editable?) {
-                binding.buttonBuy.isEnabled = !s.isNullOrEmpty()
-            }
-        })
-        binding.buttonBuy.setOnClickListener { buyTickets() }
-    }
-
-    private fun buyTickets() {
-        val rawQuantity = binding.editQuantity.trimmedText()
-        val quantity = rawQuantity.toIntOrNull()
-        val currentStock = databaseHelper.getConcert(concert.id)?.stock ?: 0
-        when {
-            rawQuantity.isEmpty() -> showToast(R.string.error_quantity_required)
-            quantity == null -> showToast(R.string.error_quantity_not_number)
-            quantity <= 0 -> showToast(R.string.error_quantity_not_positive)
-            quantity > currentStock ->
-                showToast(
-                    resources.getQuantityString(
-                        R.plurals.error_quantity_exceeds_stock,
-                        currentStock,
-                        currentStock
-                    )
-                )
-            databaseHelper.buyTickets(userId, concert.id, quantity) -> {
-                showToast(R.string.purchase_success)
-                showStock(databaseHelper.getConcert(concert.id)?.stock ?: 0)
-                binding.editQuantity.text?.clear()
-            }
-            else -> showToast(R.string.purchase_failed)
+        binding.buttonBuy.setOnClickListener {
+            startActivity(BookingActivity.newIntent(this, concert.id))
         }
     }
 

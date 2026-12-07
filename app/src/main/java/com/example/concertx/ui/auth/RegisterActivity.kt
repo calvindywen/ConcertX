@@ -2,6 +2,7 @@ package com.example.concertx.ui.auth
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.HapticFeedbackConstants
 import android.util.Patterns
 import androidx.activity.enableEdgeToEdge
 import androidx.core.widget.doAfterTextChanged
@@ -9,6 +10,7 @@ import androidx.appcompat.app.AppCompatActivity
 import com.example.concertx.R
 import com.example.concertx.data.DatabaseHelper
 import com.example.concertx.databinding.ActivityRegisterBinding
+import com.example.concertx.util.Motion
 import com.example.concertx.util.PhoneNumber
 import com.example.concertx.util.applySystemBarsPadding
 import com.example.concertx.util.showToast
@@ -32,6 +34,13 @@ class RegisterActivity : AppCompatActivity() {
         updatePhoneState()
         binding.buttonRegister.setOnClickListener { attemptRegister() }
         binding.textLogin.setOnClickListener { openLogin() }
+        if (savedInstanceState == null) Motion.staggerIn(binding.content)
+    }
+
+    private fun reject(messageRes: Int) {
+        showToast(messageRes)
+        Motion.shake(binding.content)
+        binding.content.performHapticFeedback(HapticFeedbackConstants.REJECT)
     }
 
     private fun attemptRegister() {
@@ -42,19 +51,23 @@ class RegisterActivity : AppCompatActivity() {
         val parsedPhone = PhoneNumber.parse(phone)
         when {
             listOf(username, password, email, phone).any { it.isEmpty() } ->
-                showToast(R.string.error_fields_required)
-            databaseHelper.isUsernameTaken(username) -> showToast(R.string.error_username_taken)
-            password.length < MIN_PASSWORD_LENGTH -> showToast(R.string.error_password_short)
-            !Patterns.EMAIL_ADDRESS.matcher(email).matches() -> showToast(R.string.error_email_invalid)
+                reject(R.string.error_fields_required)
+            databaseHelper.isUsernameTaken(username) -> reject(R.string.error_username_taken)
+            password.length < MIN_PASSWORD_LENGTH -> reject(R.string.error_password_short)
+            !Patterns.EMAIL_ADDRESS.matcher(email).matches() -> reject(R.string.error_email_invalid)
             parsedPhone == null -> {
                 binding.layoutPhone.error = getString(R.string.error_phone_invalid)
-                showToast(R.string.error_phone_invalid)
+                reject(R.string.error_phone_invalid)
             }
             databaseHelper.insertUser(username, password, email, parsedPhone.normalized) == -1L ->
-                showToast(R.string.error_register_failed)
+                reject(R.string.error_register_failed)
             else -> {
-                showToast(R.string.register_success)
-                openLogin()
+                binding.buttonRegister.isEnabled = false
+                binding.imageLogo.animate().rotationBy(FULL_TURN).setDuration(SUCCESS_SPIN_MILLIS).start()
+                Motion.exitUp(binding.content) {
+                    showToast(R.string.register_success)
+                    openLogin()
+                }
             }
         }
     }
@@ -77,10 +90,13 @@ class RegisterActivity : AppCompatActivity() {
             Intent(this, LoginActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
         )
+        overrideActivityTransition(OVERRIDE_TRANSITION_OPEN, R.anim.fade_in, R.anim.slide_down_out)
         finish()
     }
 
     private companion object {
         const val MIN_PASSWORD_LENGTH = 5
+        const val FULL_TURN = 360f
+        const val SUCCESS_SPIN_MILLIS = 500L
     }
 }

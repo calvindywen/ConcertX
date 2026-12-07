@@ -6,4 +6,6 @@
     <color name="brand_on_primary_container">#EDE9FE</color>
     <color name="brand_secondary">#F9A8D4</color>
     <color name="brand_on_secondary">#500724</color>
+    <color name="seat_taken">#4B5563</color>
+    <color name="ticket_stub">#1F1A2E</color>
 </resources>

@@ -306,28 +306,14 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <com.google.android.material.textfield.TextInputLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                android:hint="@string/hint_quantity">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/edit_quantity"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:importantForAutofill="no"
-                    android:inputType="number"
-                    android:maxLines="1" />
-            </com.google.android.material.textfield.TextInputLayout>
-
             <Button
                 android:id="@+id/button_buy"
+                style="@style/Widget.Material3.Button.Icon"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:enabled="false"
-                android:text="@string/action_buy" />
+                android:layout_height="56dp"
+                android:layout_marginTop="20dp"
+                android:text="@string/action_get_tickets"
+                app:icon="@drawable/ic_ticket" />
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 </LinearLayout>

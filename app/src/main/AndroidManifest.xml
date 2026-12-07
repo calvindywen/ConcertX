@@ -9,10 +9,20 @@
         android:name="android.hardware.location.gps"
         android:required="false" />
 
+    <uses-feature
+        android:name="android.hardware.camera.any"
+        android:required="false" />
+
+    <uses-feature
+        android:glEsVersion="0x00020000"
+        android:required="true" />
+
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.SEND_SMS" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
         android:allowBackup="true"
@@ -24,15 +34,19 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.ConcertX">
         <activity
-            android:name=".ui.auth.LoginActivity"
+            android:name=".ui.intro.IntroActivity"
             android:exported="true"
-            android:windowSoftInputMode="adjustResize">
+            android:theme="@style/Theme.ConcertX.Intro">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity
+            android:name=".ui.auth.LoginActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".ui.auth.RegisterActivity"
             android:exported="false"
@@ -51,6 +65,27 @@
             android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".ui.search.SearchActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ui.booking.BookingActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.booking.SeatViewActivity"
+            android:exported="false"
+            android:theme="@style/Theme.ConcertX.Immersive" />
+        <activity
+            android:name=".ui.booking.CheckoutActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.booking.PaymentActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.ticket.TicketActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.gate.GateScannerActivity"
+            android:theme="@style/Theme.ConcertX.Immersive"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
     </application>

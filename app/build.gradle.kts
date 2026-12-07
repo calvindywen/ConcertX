@@ -40,4 +40,8 @@ dependencies {
     implementation(libs.material)
     implementation(libs.volley)
     implementation(libs.maplibre.android.sdk)
+    implementation(libs.zxing.core)
+    implementation(libs.androidx.camera.camera2)
+    implementation(libs.androidx.camera.lifecycle)
+    implementation(libs.androidx.camera.view)
 }

@@ -7,6 +7,10 @@ import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 import androidx.core.database.sqlite.transaction
 import com.example.concertx.R
+import com.example.concertx.data.booking.BookingRequest
+import com.example.concertx.data.booking.PaymentMethod
+import com.example.concertx.data.booking.SeatSection
+import com.example.concertx.data.booking.TicketStatus
 import org.json.JSONArray
 import org.json.JSONException
 import java.io.IOException
@@ -49,8 +53,27 @@ class DatabaseHelper private constructor(private val appContext: Context) :
                 "UserId INTEGER, " +
                 "ConcertId INTEGER, " +
                 "Quantity INTEGER, " +
+                "Section TEXT, " +
+                "Seats TEXT, " +
+                "PaymentMethod TEXT, " +
+                "Status TEXT, " +
+                "TicketCode TEXT UNIQUE, " +
+                "TotalPrice INTEGER, " +
+                "CreatedAt INTEGER, " +
+                "PaymentDeadline INTEGER, " +
+                "PaidAt INTEGER, " +
+                "CheckedInAt INTEGER, " +
                 "FOREIGN KEY(UserId) REFERENCES Users(UserID), " +
                 "FOREIGN KEY(ConcertId) REFERENCES Concerts(ConcertID))"
+        )
+        db.execSQL(
+            "CREATE TABLE BookedSeat (" +
+                "ConcertId INTEGER, " +
+                "Section TEXT, " +
+                "Seat TEXT, " +
+                "TransactionId INTEGER, " +
+                "PRIMARY KEY(ConcertId, Section, Seat), " +
+                "FOREIGN KEY(TransactionId) REFERENCES \"Transaction\"(TransactionID) ON DELETE CASCADE)"
         )
         seedDemoUser(db)
         seedBluffConcerts(db)
@@ -79,7 +102,11 @@ class DatabaseHelper private constructor(private val appContext: Context) :
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-        if (oldVersion < VERSION_WITH_BLUFF_CONCERTS) seedBluffConcerts(db)
+        db.execSQL("DROP TABLE IF EXISTS BookedSeat")
+        db.execSQL("DROP TABLE IF EXISTS \"Transaction\"")
+        db.execSQL("DROP TABLE IF EXISTS Concerts")
+        db.execSQL("DROP TABLE IF EXISTS Users")
+        onCreate(db)
     }
 
     fun insertUser(username: String, password: String, email: String, phoneNumber: String): Long {
@@ -161,71 +188,191 @@ class DatabaseHelper private constructor(private val appContext: Context) :
             arrayOf(concertId.toString())
         ).use { cursor -> if (cursor.moveToFirst()) cursor.toConcert() else null }
 
-    fun buyTickets(userId: Long, concertId: Int, quantity: Int): Boolean = try {
+    fun createBooking(request: BookingRequest): Long? = try {
+        var transactionId = -1L
         writableDatabase.transaction {
             val updatedRows = compileStatement(
                 "UPDATE Concerts SET Stock = Stock - ? WHERE ConcertID = ? AND Stock >= ?"
             ).use { statement ->
-                statement.bindLong(1, quantity.toLong())
-                statement.bindLong(2, concertId.toLong())
-                statement.bindLong(3, quantity.toLong())
+                statement.bindLong(1, request.quantity.toLong())
+                statement.bindLong(2, request.concertId.toLong())
+                statement.bindLong(3, request.quantity.toLong())
                 statement.executeUpdateDelete()
             }
             check(updatedRows == 1)
-            val values = ContentValues().apply {
-                put("UserId", userId)
-                put("ConcertId", concertId)
-                put("Quantity", quantity)
+            val status = if (request.paymentMethod.needsOnlinePayment) {
+                TicketStatus.WAITING_PAYMENT
+            } else {
+                TicketStatus.PAY_AT_VENUE
             }
-            check(insert(TABLE_TRANSACTION, null, values) != -1L)
+            val values = ContentValues().apply {
+                put("UserId", request.userId)
+                put("ConcertId", request.concertId)
+                put("Quantity", request.quantity)
+                put("Section", request.section.name)
+                put("Seats", request.seats.joinToString(SEAT_SEPARATOR))
+                put("PaymentMethod", request.paymentMethod.name)
+                put("Status", status.name)
+                put("TicketCode", request.ticketCode)
+                put("TotalPrice", request.totalPrice)
+                put("CreatedAt", request.createdAt)
+                put("PaymentDeadline", request.paymentDeadline)
+                put("PaidAt", 0L)
+                put("CheckedInAt", 0L)
+            }
+            transactionId = insert(TABLE_TRANSACTION, null, values)
+            check(transactionId != -1L)
+            request.seats.forEach { seat ->
+                val seatValues = ContentValues().apply {
+                    put("ConcertId", request.concertId)
+                    put("Section", request.section.name)
+                    put("Seat", seat)
+                    put("TransactionId", transactionId)
+                }
+                check(insert(TABLE_BOOKED_SEAT, null, seatValues) != -1L)
+            }
+        }
+        transactionId
+    } catch (_: IllegalStateException) {
+        null
+    }
+
+    fun getBookedSeats(concertId: Int, section: SeatSection): Set<String> =
+        readableDatabase.rawQuery(
+            "SELECT Seat FROM BookedSeat WHERE ConcertId = ? AND Section = ?",
+            arrayOf(concertId.toString(), section.name)
+        ).use { cursor ->
+            buildSet { while (cursor.moveToNext()) add(cursor.getString(0)) }
+        }
+
+    fun getTransactions(userId: Long): List<TransactionItem> {
+        expireOverduePayments(System.currentTimeMillis())
+        return readableDatabase.rawQuery(
+            TRANSACTION_QUERY + "WHERE t.UserId = ? ORDER BY t.TransactionID DESC",
+            arrayOf(userId.toString())
+        ).use { cursor -> buildList { while (cursor.moveToNext()) add(cursor.toTransactionItem()) } }
+    }
+
+    fun getTransaction(transactionId: Long): TransactionItem? {
+        expireOverduePayments(System.currentTimeMillis())
+        return readableDatabase.rawQuery(
+            TRANSACTION_QUERY + "WHERE t.TransactionID = ?",
+            arrayOf(transactionId.toString())
+        ).use { cursor -> if (cursor.moveToFirst()) cursor.toTransactionItem() else null }
+    }
+
+    fun findByTicketCode(ticketCode: String): TransactionItem? {
+        expireOverduePayments(System.currentTimeMillis())
+        return readableDatabase.rawQuery(
+            TRANSACTION_QUERY + "WHERE t.TicketCode = ?",
+            arrayOf(ticketCode)
+        ).use { cursor -> if (cursor.moveToFirst()) cursor.toTransactionItem() else null }
+    }
+
+    fun markPaid(transactionId: Long, paidAt: Long): Boolean {
+        val values = ContentValues().apply {
+            put("Status", TicketStatus.PAID.name)
+            put("PaidAt", paidAt)
+        }
+        return writableDatabase.update(
+            TABLE_TRANSACTION,
+            values,
+            "TransactionID = ? AND Status = ? AND PaymentDeadline >= ?",
+            arrayOf(transactionId.toString(), TicketStatus.WAITING_PAYMENT.name, paidAt.toString())
+        ) == 1
+    }
+
+    fun checkIn(transactionId: Long, checkedInAt: Long): Boolean {
+        val values = ContentValues().apply {
+            put("Status", TicketStatus.CHECKED_IN.name)
+            put("CheckedInAt", checkedInAt)
+        }
+        return writableDatabase.update(
+            TABLE_TRANSACTION,
+            values,
+            "TransactionID = ? AND Status IN (?, ?)",
+            arrayOf(transactionId.toString(), TicketStatus.PAID.name, TicketStatus.PAY_AT_VENUE.name)
+        ) == 1
+    }
+
+    fun cancelBooking(transactionId: Long): Boolean =
+        releaseBooking(transactionId, TicketStatus.CANCELLED, listOf(TicketStatus.WAITING_PAYMENT, TicketStatus.PAY_AT_VENUE))
+
+    fun expireOverduePayments(now: Long) {
+        val overdue = readableDatabase.rawQuery(
+            "SELECT TransactionID FROM \"Transaction\" WHERE Status = ? AND PaymentDeadline < ?",
+            arrayOf(TicketStatus.WAITING_PAYMENT.name, now.toString())
+        ).use { cursor -> buildList { while (cursor.moveToNext()) add(cursor.getLong(0)) } }
+        overdue.forEach { releaseBooking(it, TicketStatus.EXPIRED, listOf(TicketStatus.WAITING_PAYMENT)) }
+    }
+
+    private fun releaseBooking(
+        transactionId: Long,
+        newStatus: TicketStatus,
+        allowedStatuses: List<TicketStatus>
+    ): Boolean = try {
+        writableDatabase.transaction {
+            val placeholders = allowedStatuses.joinToString(",") { "?" }
+            val updated = compileStatement(
+                "UPDATE \"Transaction\" SET Status = ? WHERE TransactionID = ? AND Status IN ($placeholders)"
+            ).use { statement ->
+                statement.bindString(1, newStatus.name)
+                statement.bindLong(2, transactionId)
+                allowedStatuses.forEachIndexed { index, status -> statement.bindString(index + 3, status.name) }
+                statement.executeUpdateDelete()
+            }
+            check(updated == 1)
+            execSQL(
+                "UPDATE Concerts SET Stock = Stock + " +
+                    "(SELECT Quantity FROM \"Transaction\" WHERE TransactionID = ?) " +
+                    "WHERE ConcertID = (SELECT ConcertId FROM \"Transaction\" WHERE TransactionID = ?)",
+                arrayOf(transactionId, transactionId)
+            )
+            delete(TABLE_BOOKED_SEAT, "TransactionId = ?", arrayOf(transactionId.toString()))
         }
         true
     } catch (_: IllegalStateException) {
         false
     }
 
-    fun getTransactions(userId: Long): List<TransactionItem> =
-        readableDatabase.rawQuery(
-            "SELECT t.TransactionID, t.ConcertId, t.Quantity, c.Title, c.Venue, c.Date, c.Image " +
-                "FROM \"Transaction\" t " +
-                "INNER JOIN Concerts c ON c.ConcertID = t.ConcertId " +
-                "WHERE t.UserId = ? " +
-                "ORDER BY t.TransactionID DESC",
-            arrayOf(userId.toString())
-        ).use { cursor ->
-            buildList {
-                while (cursor.moveToNext()) {
-                    add(
-                        TransactionItem(
-                            transactionId = cursor.getLong(cursor.getColumnIndexOrThrow("TransactionID")),
-                            concertId = cursor.getInt(cursor.getColumnIndexOrThrow("ConcertId")),
-                            title = cursor.getString(cursor.getColumnIndexOrThrow("Title")),
-                            venue = cursor.getString(cursor.getColumnIndexOrThrow("Venue")),
-                            date = cursor.getString(cursor.getColumnIndexOrThrow("Date")),
-                            image = cursor.getString(cursor.getColumnIndexOrThrow("Image")),
-                            quantity = cursor.getInt(cursor.getColumnIndexOrThrow("Quantity"))
-                        )
-                    )
-                }
-            }
-        }
-
-    fun updateTransactionQuantity(transactionId: Long, quantity: Int): Boolean {
-        val values = ContentValues().apply { put("Quantity", quantity) }
-        return writableDatabase.update(
-            TABLE_TRANSACTION,
-            values,
-            "TransactionID = ?",
-            arrayOf(transactionId.toString())
-        ) == 1
-    }
-
     fun deleteTransaction(transactionId: Long): Boolean =
         writableDatabase.delete(
             TABLE_TRANSACTION,
-            "TransactionID = ?",
-            arrayOf(transactionId.toString())
+            "TransactionID = ? AND Status IN (?, ?, ?)",
+            arrayOf(
+                transactionId.toString(),
+                TicketStatus.CHECKED_IN.name,
+                TicketStatus.CANCELLED.name,
+                TicketStatus.EXPIRED.name
+            )
         ) == 1
+
+    private fun Cursor.toTransactionItem(): TransactionItem {
+        val section = SeatSection.fromName(getString(getColumnIndexOrThrow("Section")))
+        val seatsRaw = getString(getColumnIndexOrThrow("Seats")).orEmpty()
+        return TransactionItem(
+            transactionId = getLong(getColumnIndexOrThrow("TransactionID")),
+            concertId = getInt(getColumnIndexOrThrow("ConcertId")),
+            userId = getLong(getColumnIndexOrThrow("UserId")),
+            title = getString(getColumnIndexOrThrow("Title")),
+            artist = getString(getColumnIndexOrThrow("Artist")),
+            venue = getString(getColumnIndexOrThrow("Venue")),
+            city = getString(getColumnIndexOrThrow("City")),
+            date = getString(getColumnIndexOrThrow("Date")),
+            image = getString(getColumnIndexOrThrow("Image")),
+            quantity = getInt(getColumnIndexOrThrow("Quantity")),
+            section = section,
+            seats = if (seatsRaw.isEmpty()) emptyList() else seatsRaw.split(SEAT_SEPARATOR),
+            paymentMethod = PaymentMethod.fromName(getString(getColumnIndexOrThrow("PaymentMethod"))),
+            status = TicketStatus.fromName(getString(getColumnIndexOrThrow("Status"))),
+            ticketCode = getString(getColumnIndexOrThrow("TicketCode")).orEmpty(),
+            totalPrice = getLong(getColumnIndexOrThrow("TotalPrice")),
+            createdAt = getLong(getColumnIndexOrThrow("CreatedAt")),
+            paymentDeadline = getLong(getColumnIndexOrThrow("PaymentDeadline")),
+            paidAt = getLong(getColumnIndexOrThrow("PaidAt")),
+            checkedInAt = getLong(getColumnIndexOrThrow("CheckedInAt"))
+        )
+    }
 
     private fun Cursor.toUser() = User(
         id = getLong(getColumnIndexOrThrow("UserID")),
@@ -255,12 +402,16 @@ class DatabaseHelper private constructor(private val appContext: Context) :
 
     companion object {
         private const val DATABASE_NAME = "concertx.db"
-        private const val DATABASE_VERSION = 2
-        private const val VERSION_WITH_BLUFF_CONCERTS = 2
+        private const val DATABASE_VERSION = 3
+        private const val SEAT_SEPARATOR = ","
         private const val BLUFF_CONCERTS_ASSET = "bluff_concerts.json"
         private const val TABLE_USERS = "Users"
         private const val TABLE_CONCERTS = "Concerts"
         private const val TABLE_TRANSACTION = "\"Transaction\""
+        private const val TABLE_BOOKED_SEAT = "BookedSeat"
+        private const val TRANSACTION_QUERY =
+            "SELECT t.*, c.Title, c.Artist, c.Venue, c.City, c.Date, c.Image " +
+                "FROM \"Transaction\" t INNER JOIN Concerts c ON c.ConcertID = t.ConcertId "
 
         @Volatile
         private var instance: DatabaseHelper? = null

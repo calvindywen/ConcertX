@@ -1,22 +1,20 @@
 package com.example.concertx.ui.home
 
+import android.animation.ObjectAnimator
+import android.animation.ValueAnimator
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.EditText
-import androidx.annotation.StringRes
+import android.view.animation.AnimationUtils
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import com.example.concertx.R
 import com.example.concertx.data.DatabaseHelper
 import com.example.concertx.data.SessionManager
-import com.example.concertx.data.TransactionItem
 import com.example.concertx.databinding.FragmentTransactionBinding
 import com.example.concertx.ui.adapter.TransactionAdapter
-import com.example.concertx.util.showToast
-import com.example.concertx.util.trimmedText
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.example.concertx.ui.ticket.TicketActivity
 
 class TransactionFragment : Fragment() {
 
@@ -25,6 +23,8 @@ class TransactionFragment : Fragment() {
     private lateinit var databaseHelper: DatabaseHelper
     private lateinit var sessionManager: SessionManager
     private lateinit var transactionAdapter: TransactionAdapter
+    private var emptyAnimator: ObjectAnimator? = null
+    private var hasPlayedLayoutAnimation = false
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -39,11 +39,16 @@ class TransactionFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         databaseHelper = DatabaseHelper.getInstance(requireContext())
         sessionManager = SessionManager(requireContext())
-        transactionAdapter = TransactionAdapter(
-            onUpdate = ::updateQuantity,
-            onDelete = ::confirmDelete
-        )
+        transactionAdapter = TransactionAdapter { item ->
+            startActivity(TicketActivity.newIntent(requireContext(), item.transactionId))
+        }
         binding.recyclerTransactions.adapter = transactionAdapter
+        binding.recyclerTransactions.layoutAnimation =
+            AnimationUtils.loadLayoutAnimation(requireContext(), R.anim.layout_fall_down)
+        binding.chipGroupFilter.setOnCheckedStateChangeListener { _, _ ->
+            hasPlayedLayoutAnimation = false
+            loadTransactions()
+        }
     }
 
     override fun onResume() {
@@ -52,51 +57,54 @@ class TransactionFragment : Fragment() {
     }
 
     override fun onDestroyView() {
+        emptyAnimator?.cancel()
+        emptyAnimator = null
         _binding = null
         super.onDestroyView()
     }
 
     private fun loadTransactions() {
         val currentBinding = _binding ?: return
+        val showActive = currentBinding.chipGroupFilter.checkedChipId != R.id.chip_history
         val transactions = databaseHelper.getTransactions(sessionManager.userId)
-        transactionAdapter.submitList(transactions)
-        currentBinding.textEmpty.isVisible = transactions.isEmpty()
+            .filter { it.status.isActive == showActive }
+        transactionAdapter.submitList(transactions) {
+            if (!hasPlayedLayoutAnimation && transactions.isNotEmpty()) {
+                hasPlayedLayoutAnimation = true
+                currentBinding.recyclerTransactions.scheduleLayoutAnimation()
+            }
+        }
+        currentBinding.textEmpty.setText(
+            if (showActive) R.string.transaction_empty else R.string.transaction_history_empty
+        )
+        currentBinding.layoutEmpty.isVisible = transactions.isEmpty()
         currentBinding.recyclerTransactions.isVisible = transactions.isNotEmpty()
+        updateEmptyAnimation(transactions.isEmpty())
     }
 
-    private fun updateQuantity(item: TransactionItem, input: EditText) {
-        val rawQuantity = input.trimmedText()
-        val quantity = rawQuantity.toIntOrNull()
-        when {
-            rawQuantity.isEmpty() -> showInputError(input, R.string.error_quantity_required)
-            quantity == null -> showInputError(input, R.string.error_quantity_not_number)
-            quantity <= 0 -> showInputError(input, R.string.error_quantity_not_positive)
-            databaseHelper.updateTransactionQuantity(item.transactionId, quantity) -> {
-                input.text?.clear()
-                input.error = null
-                loadTransactions()
-                requireContext().showToast(R.string.transaction_updated)
-            }
-            else -> requireContext().showToast(R.string.transaction_update_failed)
+    private fun updateEmptyAnimation(show: Boolean) {
+        val currentBinding = _binding ?: return
+        if (!show) {
+            emptyAnimator?.cancel()
+            emptyAnimator = null
+            return
+        }
+        if (emptyAnimator?.isRunning == true) return
+        emptyAnimator = ObjectAnimator.ofFloat(
+            currentBinding.imageEmpty,
+            View.TRANSLATION_Y,
+            0f,
+            -EMPTY_BOB_DP * resources.displayMetrics.density
+        ).apply {
+            duration = EMPTY_BOB_MILLIS
+            repeatCount = ValueAnimator.INFINITE
+            repeatMode = ValueAnimator.REVERSE
+            start()
         }
     }
 
-    private fun showInputError(input: EditText, @StringRes messageRes: Int) {
-        input.error = getString(messageRes)
-        input.requestFocus()
-    }
-
-    private fun confirmDelete(item: TransactionItem) {
-        MaterialAlertDialogBuilder(requireContext())
-            .setTitle(R.string.delete_dialog_title)
-            .setMessage(getString(R.string.delete_dialog_message, item.title))
-            .setNegativeButton(R.string.action_cancel, null)
-            .setPositiveButton(R.string.action_delete) { _, _ ->
-                if (databaseHelper.deleteTransaction(item.transactionId)) {
-                    requireContext().showToast(R.string.transaction_deleted)
-                }
-                loadTransactions()
-            }
-            .show()
+    private companion object {
+        const val EMPTY_BOB_DP = 10f
+        const val EMPTY_BOB_MILLIS = 900L
     }
 }

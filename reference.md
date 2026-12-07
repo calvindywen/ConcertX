@@ -43,7 +43,7 @@ All parts are free and open source. Nothing needs an API key, account or billing
 | Build tool | Gradle with Kotlin DSL, versions in `gradle/libs.versions.toml` | 9.4.1 |
 | Android Gradle Plugin | `com.android.application` | 9.2.1 |
 | Java toolchain | JDK | 21 |
-| Android SDK | compileSdk 37, targetSdk 37, minSdk 37 | |
+| Android SDK | compileSdk 37, targetSdk 37, minSdk 37 (set to 36 temporarily for testing on an API 36 phone) | |
 | UI | XML layouts with ViewBinding | |
 
 ### Libraries
@@ -57,18 +57,26 @@ All parts are free and open source. Nothing needs an API key, account or billing
 | Material Components for Android | Cards, text fields, chips, bottom navigation, dialogs, progress indicators | 1.14.0 | Apache 2.0 |
 | Volley (com.android.volley:volley) | HTTP requests for the concert API and routes | 1.2.1 | Apache 2.0 |
 | MapLibre Native Android (org.maplibre.gl:android-sdk) | Map, venue pin, route line and user location dot | 13.8.0 | BSD 2-Clause |
+| ZXing Core (com.google.zxing:core) | Creating QR codes for tickets and QRIS, decoding QR codes at the gate | 3.5.4 | Apache 2.0 |
+| AndroidX CameraX (camera-camera2, camera-lifecycle, camera-view) | Camera preview and frame analysis in the gate scanner | 1.7.0 | Apache 2.0 |
 
 ### Built into Android
 
 | Feature | API |
 |---|---|
-| Database | SQLite through `SQLiteOpenHelper`, tables Users, Concerts and "Transaction" |
+| Database | SQLite through `SQLiteOpenHelper` (version 3), tables Users, Concerts, "Transaction" and BookedSeat |
 | Login session | `SharedPreferences` |
-| OTP | `SecureRandom` creates the 6-digit code, `SharedPreferences` stores it for 3 minutes, `SmsManager` sends it by SMS |
+| OTP | `SecureRandom` creates the 6-digit code, `SharedPreferences` stores it for 3 minutes, `SmsManager` sends it by SMS with a sent-status broadcast |
+| OTP fallback | When there is no SIM, no SMS permission or the SMS fails (for example no credit), the code goes to a system notification through `NotificationCompat` |
 | Location | `LocationManager` with the fused, GPS and network providers, without Google Play Services |
 | Straight-line distance | `Location.distanceBetween` |
 | Poster images | `BitmapFactory` loading from `assets/posters/` on a background thread with an `LruCache` |
 | Loading animation | `ObjectAnimator` on skeleton cards, Material progress indicators |
+| 3D seat view | OpenGL ES 2.0 through `GLSurfaceView` with a custom renderer, shaders and box meshes built in code |
+| Custom drawn views | `Canvas` views for the venue map, seat picker, confetti, scan frame, intro stage lights, equalizer, ticket forge, printer slot and slide-to-confirm control |
+| Page transitions | Theme `windowAnimationStyle`, `overrideActivityTransition`, fragment custom animations, view property animators and an animated vector icon |
+| Haptics | `HapticFeedbackConstants` on seat taps, slider, printing and gate results |
+| Payments | Simulated only: QRIS, Virtual Account, E-wallet and Pay at venue. No real money and no payment gateway |
 
 ### Online services
 
@@ -86,6 +94,7 @@ All parts are free and open source. Nothing needs an API key, account or billing
 | Nominatim (https://nominatim.openstreetmap.org) | Looking up venue coordinates |
 | Android Emulator and a physical device over ADB | Testing |
 | Android Lint | Static checks |
+| App icon | Drawn as an adaptive vector icon (gradient background, ticket with a music note) directly in XML |
 
 ### Not used
 

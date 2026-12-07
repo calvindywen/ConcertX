@@ -11,6 +11,7 @@ import com.example.concertx.databinding.ActivityHomeBinding
 class HomeActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityHomeBinding
+    private var currentIndex = 0
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -24,6 +25,7 @@ class HomeActivity : AppCompatActivity() {
             true
         }
         binding.bottomNav.setOnItemReselectedListener { }
+        currentIndex = indexOf(binding.bottomNav.selectedItemId)
         if (savedInstanceState == null) {
             showSection(binding.bottomNav.selectedItemId)
         }
@@ -35,9 +37,23 @@ class HomeActivity : AppCompatActivity() {
             R.id.nav_profile -> ProfileFragment()
             else -> HomeFragment()
         }
-        supportFragmentManager.beginTransaction()
-            .replace(R.id.fragment_container, fragment)
-            .commit()
+        val target = indexOf(itemId)
+        val transaction = supportFragmentManager.beginTransaction()
+        if (supportFragmentManager.findFragmentById(R.id.fragment_container) != null) {
+            if (target > currentIndex) {
+                transaction.setCustomAnimations(R.anim.tab_enter_from_end, R.anim.tab_exit_to_start)
+            } else {
+                transaction.setCustomAnimations(R.anim.tab_enter_from_start, R.anim.tab_exit_to_end)
+            }
+        }
+        currentIndex = target
+        transaction.replace(R.id.fragment_container, fragment).commit()
+    }
+
+    private fun indexOf(itemId: Int): Int = when (itemId) {
+        R.id.nav_transaction -> 1
+        R.id.nav_profile -> 2
+        else -> 0
     }
 
     private fun applyInsets() {

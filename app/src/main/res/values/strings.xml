@@ -25,7 +25,6 @@
     <string name="error_password_required">Please enter your password</string>
     <string name="error_invalid_credentials">Incorrect username or password</string>
     <string name="error_sms_permission_denied">SMS permission is required to send your verification code</string>
-    <string name="otp_sent">Verification code sent by SMS</string>
     <string name="error_fields_required">Please fill in all fields</string>
     <string name="error_username_taken">That username is already taken</string>
     <string name="error_password_short">Password must be at least 5 characters</string>
@@ -51,12 +50,18 @@
     <string name="error_otp_required">Please enter the verification code</string>
     <string name="error_otp_invalid">The code is incorrect</string>
     <string name="error_otp_expired">The code has expired. Please request a new one.</string>
-    <string name="otp_show_code">No SMS? Show the code</string>
-    <string name="otp_show_code_title">Your verification code</string>
-    <string name="otp_sms_failed_title">The SMS could not be sent</string>
-    <string name="otp_show_code_message">Your mobile network did not deliver the SMS, or it has not arrived yet. Your code is %1$s</string>
-    <string name="otp_use_code">Use this code</string>
-    <string name="action_close">Close</string>
+    <string name="otp_send_to_notification">No SMS? Send the code to my notifications</string>
+    <string name="otp_status_preparing">Preparing your verification code</string>
+    <string name="otp_status_sending_sms">Sending an SMS to the number ending in %1$s</string>
+    <string name="otp_status_sms_sent">SMS sent to the number ending in %1$s. It can take a minute to arrive.</string>
+    <string name="otp_status_sms_failed">The SMS could not be sent. Your SIM may have no credit or no signal, so we sent the code to your notifications instead.</string>
+    <string name="otp_status_no_sim">This phone cannot send SMS right now, so we sent the code to your notifications instead.</string>
+    <string name="otp_status_notified">The code was sent to your notifications. Pull down the notification shade to see it.</string>
+    <string name="otp_status_need_notification_permission">Allow notifications so we can send your code there, or top up your SIM credit and tap Resend Code.</string>
+    <string name="otp_channel_name">Verification codes</string>
+    <string name="otp_channel_description">One-time codes for signing in to ConcertX</string>
+    <string name="otp_notification_title">ConcertX code: %1$s</string>
+    <string name="otp_notification_text">Use this code to finish signing in. It expires in 3 minutes. Never share it with anyone.</string>
     <string name="otp_sms_message">Your ConcertX verification code is %1$s. It is valid for 3 minutes.</string>
 
     <string name="nav_home">Home</string>
@@ -72,19 +77,11 @@
     <string name="easter_egg_dismiss">I will pretend I did not see this</string>
 
     <string name="transaction_title">My Transactions</string>
-    <string name="transaction_empty">You have no transactions yet</string>
-    <string name="transaction_quantity">Quantity: %1$d</string>
-    <string name="hint_new_quantity">New quantity</string>
-    <string name="action_update">Update</string>
+    <string name="transaction_empty">No active tickets yet. Pick a concert and grab a seat!</string>
     <string name="action_delete">Delete</string>
     <string name="action_cancel">Cancel</string>
-    <string name="error_quantity_required">Please enter a quantity</string>
-    <string name="error_quantity_not_number">Quantity must be a number</string>
-    <string name="error_quantity_not_positive">Quantity must be more than 0</string>
-    <string name="transaction_updated">Quantity updated</string>
-    <string name="transaction_update_failed">Could not update the transaction</string>
-    <string name="delete_dialog_title">Delete transaction</string>
-    <string name="delete_dialog_message">Delete your tickets for %1$s?</string>
+    <string name="delete_dialog_title">Remove from history</string>
+    <string name="delete_dialog_message">Remove the %1$s booking from your history?</string>
     <string name="transaction_deleted">Transaction deleted</string>
 
     <string name="profile_title">My Profile</string>
@@ -127,17 +124,167 @@
     <string name="route_user_agent" translatable="false">ConcertX/1.0 (Android)</string>
     <string name="location_off">Location is unavailable. Turn on GPS to see your distance to the venue.</string>
     <string name="location_permission_denied">Precise location permission is needed to show your distance to the venue</string>
-    <string name="hint_quantity">Quantity</string>
-    <string name="action_buy">Buy</string>
-    <plurals name="error_quantity_exceeds_stock">
-        <item quantity="one">Only %1$d ticket is available</item>
-        <item quantity="other">Only %1$d tickets are available</item>
-    </plurals>
-    <string name="purchase_success">Purchase successful</string>
-    <string name="purchase_failed">Purchase failed. Please try again.</string>
     <string name="error_concert_not_found">Concert not found</string>
 
     <string name="search_title">Search</string>
     <string name="hint_search">Search by title, artist, or city</string>
     <string name="search_empty">No concerts found</string>
+
+    <string name="action_get_tickets">Get tickets</string>
+    <string name="action_continue">Continue</string>
+    <string name="action_decrease">Decrease quantity</string>
+    <string name="action_increase">Increase quantity</string>
+    <string name="action_preview_view">Preview the view in 3D</string>
+    <string name="action_copy">Copy</string>
+    <string name="action_cancel_booking">Cancel booking</string>
+    <string name="action_keep_booking">Keep booking</string>
+    <string name="action_complete_payment">Complete payment</string>
+    <string name="action_view_from_seat">See the view from my seat</string>
+    <string name="action_remove_history">Remove from history</string>
+    <string name="action_check">Check</string>
+    <string name="action_scan_next">Scan next ticket</string>
+
+    <string name="section_vip">VIP</string>
+    <string name="section_vip_description">Front rows closest to the stage · capacity %1$d</string>
+    <string name="section_festival">Festival</string>
+    <string name="section_festival_description">Standing area right in front of the stage</string>
+    <string name="section_cat1">Category 1</string>
+    <string name="section_cat1_description">Middle tier with a full stage view · capacity %1$d</string>
+    <string name="section_cat2">Category 2</string>
+    <string name="section_cat2_description">Upper tier, best value · capacity %1$d</string>
+
+    <string name="venue_stage">STAGE</string>
+    <string name="venue_map_description">Venue map. Tap a section to choose it.</string>
+    <string name="seat_picker_description">Seat map for %1$s</string>
+    <string name="seat_view_description">3D view of the stage from the chosen spot. Drag to look around.</string>
+    <string name="seat_view_hint">Drag to look around</string>
+    <string name="seat_view_mode_seat">From my seat</string>
+    <string name="seat_view_mode_overview">Whole venue</string>
+    <string name="seat_view_title_standing">%1$s standing area</string>
+    <string name="seat_view_title_seat">%1$s · Row %2$s · Seat %3$d</string>
+
+    <string name="booking_title">Choose your tickets</string>
+    <string name="booking_venue_line">%1$s · %2$s</string>
+    <string name="booking_map_hint">Tap a section on the map or pick one below</string>
+    <string name="booking_sections_title">Sections</string>
+    <string name="booking_seats_title">Pick your seats in %1$s</string>
+    <string name="booking_seats_hint">Tap seats to select them. The stage is at the top.</string>
+    <string name="booking_standing_title">How many tickets?</string>
+    <string name="legend_available">Available</string>
+    <string name="legend_selected">Selected</string>
+    <string name="legend_taken">Taken</string>
+    <string name="booking_summary_empty">Choose a section to start</string>
+    <string name="booking_summary_pick_seats">Tap the seats you want</string>
+    <string name="booking_limit_reached">Booking limit reached. Maximum per order: %1$d</string>
+    <string name="booking_sold_out">This concert is sold out</string>
+    <string name="booking_sold_out_short">Sold out</string>
+    <string name="booking_cancelled">Booking cancelled. The seats are free again.</string>
+    <plurals name="booking_summary_seats">
+        <item quantity="one">%1$d %2$s ticket · %3$s</item>
+        <item quantity="other">%1$d %2$s tickets · %3$s</item>
+    </plurals>
+    <plurals name="booking_summary_standing">
+        <item quantity="one">%1$d %2$s ticket · standing</item>
+        <item quantity="other">%1$d %2$s tickets · standing</item>
+    </plurals>
+
+    <string name="checkout_title">Checkout</string>
+    <string name="checkout_price_title">Price details</string>
+    <string name="checkout_tickets_line">Tickets (%1$d × %2$s)</string>
+    <string name="checkout_fee_line">Service fee (%1$d ×)</string>
+    <string name="checkout_total">Total</string>
+    <string name="checkout_method_title">Payment method</string>
+    <string name="checkout_simulation_note">Payments in ConcertX are simulated. No real money is charged.</string>
+    <string name="checkout_pay">Slide to pay %1$s</string>
+    <string name="checkout_book_pay_later">Slide to book, pay at venue</string>
+    <string name="checkout_failed">Some of those seats were just taken. Please pick again.</string>
+
+    <string name="payment_qris">QRIS</string>
+    <string name="payment_qris_description">Scan with any bank or e-wallet app</string>
+    <string name="payment_va">Virtual Account</string>
+    <string name="payment_va_description">Transfer from ATM, mobile or internet banking</string>
+    <string name="payment_ewallet">E-wallet</string>
+    <string name="payment_ewallet_description">Approve the request in your e-wallet app</string>
+    <string name="payment_venue">Pay at venue</string>
+    <string name="payment_venue_description">Reserve now and pay at the ticket booth before entering</string>
+
+    <string name="payment_title">Payment</string>
+    <string name="payment_time_left">left to pay</string>
+    <string name="payment_deadline">Pay before %1$s</string>
+    <string name="payment_amount">Amount to pay</string>
+    <string name="payment_qris_description_image">QRIS payment code</string>
+    <string name="payment_qris_payload" translatable="false">CONCERTX-QRIS:%1$s:%2$d</string>
+    <string name="payment_qris_steps">1. Open any bank or e-wallet app.\n2. Choose Scan QR or QRIS.\n3. Scan this code and confirm the amount.</string>
+    <string name="payment_va_steps">1. Open your banking app or go to an ATM.\n2. Choose Transfer then Virtual Account.\n3. Enter the number above and confirm the amount.</string>
+    <string name="payment_ewallet_steps">A payment request was sent to the e-wallet linked to %1$s. Open the app and approve it.</string>
+    <string name="payment_va_copied">Virtual Account number copied</string>
+    <string name="payment_simulate">Slide to simulate payment</string>
+    <string name="payment_processing">Confirming your payment…</string>
+    <string name="payment_success">Payment successful!</string>
+    <string name="payment_failed">The payment window has closed</string>
+    <string name="payment_expired">The payment time ran out and the seats were released.</string>
+    <string name="cancel_dialog_title">Cancel this booking?</string>
+    <string name="cancel_dialog_message">Your seats will be released for other fans.</string>
+
+    <string name="status_waiting_payment">Waiting payment</string>
+    <string name="status_pay_at_venue">Pay at venue</string>
+    <string name="status_paid">Paid</string>
+    <string name="status_checked_in">Checked in</string>
+    <string name="status_cancelled">Cancelled</string>
+    <string name="status_expired">Expired</string>
+
+    <string name="filter_active">Active</string>
+    <string name="filter_history">History</string>
+    <string name="transaction_history_empty">Past and cancelled bookings show up here</string>
+    <string name="ticket_pay_before">Pay before %1$s</string>
+    <string name="ticket_code_line">%1$s · %2$s</string>
+
+    <string name="ticket_title">E-ticket</string>
+    <string name="ticket_qr_description">Ticket QR code</string>
+    <string name="ticket_stamp_checked_in">CHECKED IN</string>
+    <string name="ticket_field_date">Date</string>
+    <string name="ticket_field_venue">Venue</string>
+    <string name="ticket_field_section">Section</string>
+    <string name="ticket_field_seats">Seats</string>
+    <string name="ticket_field_holder">Holder</string>
+    <string name="ticket_field_payment">Payment</string>
+    <string name="ticket_field_total">Total</string>
+    <string name="ticket_field_booked">Booked</string>
+    <string name="ticket_venue_value">%1$s, %2$s</string>
+    <string name="ticket_standing_value">Standing × %1$d</string>
+    <string name="ticket_hint_paid">Show this QR at the gate. Screen brightness is turned up for you.</string>
+    <string name="ticket_hint_pay_at_venue">Pay %1$s at the ticket booth, then show this QR at the gate.</string>
+    <string name="ticket_hint_waiting">Your QR appears after payment. Pay before %1$s.</string>
+    <string name="ticket_hint_checked_in">Checked in on %1$s. Enjoy the show!</string>
+    <string name="ticket_hint_cancelled">This booking was cancelled.</string>
+    <string name="ticket_hint_expired">This booking expired before it was paid.</string>
+
+    <string name="gate_title">Gate scanner</string>
+    <string name="gate_subtitle">Venue staff ticket check</string>
+    <string name="gate_entry_description">Scan visitor tickets at the venue entrance</string>
+    <string name="gate_point_camera">Point the camera at a ticket QR code</string>
+    <string name="gate_camera_unavailable">Camera unavailable. Type the ticket code below instead.</string>
+    <string name="gate_manual_hint">Ticket code (CX-…)</string>
+    <string name="gate_manual_required">Enter a ticket code</string>
+    <string name="gate_valid_title">Welcome in!</string>
+    <string name="gate_valid_detail">%1$s\n%2$s\n%3$s</string>
+    <string name="gate_collect_payment">Collect %1$s at the booth</string>
+    <string name="gate_used_title">Already used</string>
+    <string name="gate_used_detail">This ticket was checked in on %1$s.</string>
+    <string name="gate_unpaid_title">Not paid yet</string>
+    <string name="gate_unpaid_detail">Ask the visitor to finish the payment first.</string>
+    <string name="gate_void_title">Ticket not valid</string>
+    <string name="gate_void_detail">This booking is %1$s.</string>
+    <string name="gate_invalid_title">Unknown ticket</string>
+    <string name="gate_invalid_detail">This QR code is not a ConcertX ticket.</string>
+
+    <string name="intro_tagline">Your seat. Your show.</string>
+    <string name="logout_done">You have been logged out. See you at the next show!</string>
+    <string name="login_welcome_back">Welcome back, %1$s!</string>
+    <string name="forge_status_reserving">Drafting your ticket and holding your seats…</string>
+    <string name="forge_status_reserved">Seats held! Time to pay.</string>
+    <string name="forge_status_printing">Printing your e-ticket…</string>
+    <string name="forge_stamp_paid">PAID</string>
+    <string name="forge_stamp_reserved">RESERVED</string>
+    <string name="forge_stamp_booked">BOOKED</string>
 </resources>

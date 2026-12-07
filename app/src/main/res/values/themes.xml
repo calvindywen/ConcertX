@@ -6,9 +6,34 @@
         <item name="colorOnPrimaryContainer">@color/brand_on_primary_container</item>
         <item name="colorSecondary">@color/brand_secondary</item>
         <item name="colorOnSecondary">@color/brand_on_secondary</item>
+        <item name="android:windowAnimationStyle">@style/Animation.ConcertX.Page</item>
+    </style>
+
+    <style name="Animation.ConcertX.Page" parent="@android:style/Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@anim/page_open_enter</item>
+        <item name="android:activityOpenExitAnimation">@anim/page_open_exit</item>
+        <item name="android:activityCloseEnterAnimation">@anim/page_close_enter</item>
+        <item name="android:activityCloseExitAnimation">@anim/page_close_exit</item>
     </style>
 
     <style name="Theme.ConcertX" parent="Base.Theme.ConcertX" />
+
+    <style name="Theme.ConcertX.Immersive" parent="Theme.ConcertX">
+        <item name="android:windowBackground">@color/venue_night</item>
+    </style>
+
+    <style name="Theme.ConcertX.Intro" parent="Theme.ConcertX.Immersive">
+        <item name="android:windowSplashScreenBackground">@color/venue_night</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">@color/brand_primary</item>
+    </style>
+
+    <style name="Widget.ConcertX.StatusChip" parent="Widget.Material3.Chip.Assist">
+        <item name="android:clickable">false</item>
+        <item name="android:focusable">false</item>
+        <item name="chipMinHeight">28dp</item>
+        <item name="android:textAppearance">?attr/textAppearanceLabelMedium</item>
+    </style>
 
     <style name="Widget.ConcertX.Card" parent="Widget.Material3.CardView.Elevated">
         <item name="android:layout_marginStart">16dp</item>

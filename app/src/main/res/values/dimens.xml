@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <dimen name="map_route_padding">48dp</dimen>
+    <dimen name="payment_qr_size">200dp</dimen>
+    <dimen name="ticket_qr_size">200dp</dimen>
 </resources>
